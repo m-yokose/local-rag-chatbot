@@ -1,0 +1,30 @@
+# LLM設定
+llm:
+  model: "qwen2.5:3b"
+  base_url: "http://localhost:11434"
+  temperature: 0.1
+
+# 埋め込みモデル設定（初回起動時に約500MBダウンロードされる）
+embeddings:
+  model: "intfloat/multilingual-e5-base"
+
+# ドキュメント処理設定
+splitter:
+  chunk_size: 500
+  chunk_overlap: 50
+
+# ベクトルDB設定
+vectorstore:
+  path: "./vectorstore"
+  collection: "documents"
+
+# ドキュメント置き場
+documents:
+  path: "./data/documents"
+  sample_path: "./data/sample"
+
+# UI設定
+ui:
+  port: 7860
+  # 会話履歴として保持する直近のターン数
+  memory_window: 5

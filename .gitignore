@@ -1,0 +1,32 @@
+# 仮想環境
+.venv/
+
+# ベクトルDB（ローカル生成物）
+vectorstore/
+
+# 実ドキュメント（社内文書は絶対にコミットしない）
+data/documents/
+
+# Python キャッシュ
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# テスト・カバレッジ
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ログ
+*.log
