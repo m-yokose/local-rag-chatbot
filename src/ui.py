@@ -35,13 +35,19 @@ def build_ui(vectorstore: Chroma, llm: ChatOllama, port: int = 7860) -> None:
         if not message.strip():
             return "", chat_history
 
-        # Gradio の chat_history は [[user, bot], ...] 形式
-        rag_history = [(q, a) for q, a in chat_history[-MAX_HISTORY:]]
+        # messages 形式: {"role": "user"/"assistant", "content": str}
+        recent = chat_history[-MAX_HISTORY * 2:]
+        rag_history: list[tuple[str, str]] = []
+        for i in range(0, len(recent) - 1, 2):
+            u = recent[i].get("content", "")
+            a = recent[i + 1].get("content", "") if i + 1 < len(recent) else ""
+            rag_history.append((u, a))
 
         result = ask(vectorstore, llm, message, history=rag_history)
         answer = result["answer"] + format_sources(result["sources"])
 
-        chat_history.append([message, answer])
+        chat_history.append({"role": "user", "content": message})
+        chat_history.append({"role": "assistant", "content": answer})
         return "", chat_history
 
     with gr.Blocks(theme=gr.themes.Soft(), title="Local RAG Chatbot") as demo:
