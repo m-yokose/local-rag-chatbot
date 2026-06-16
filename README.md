@@ -71,11 +71,15 @@ uv run python data/sample/generate_samples.py
 
 **4. Index the documents**
 ```bash
-# Index your own documents
+# Index your own documents (full rebuild)
 uv run python -m src.ingest
 
 # Or index the sample data
 uv run python -m src.ingest --docs data/sample
+
+# Re-run later with only added/changed/removed files re-indexed,
+# based on a file-hash manifest (vectorstore/manifest.json)
+uv run python -m src.ingest --incremental
 ```
 
 **5. Launch the chatbot**
@@ -118,6 +122,21 @@ splitter:
   chunk_size: 500        # Increase for longer context, decrease for precision
   chunk_overlap: 50
 ```
+
+## Production / Enterprise Deployment
+
+By default, the embedding model loader contacts Hugging Face Hub to check for updates even when the model is already cached locally. On a learning/dev machine with normal internet access this is harmless, but on a corporate server behind a restrictive firewall or proxy, that call can hang indefinitely instead of failing — and it's an unnecessary outbound connection from a server handling internal documents.
+
+For production, set `embeddings.offline: true` in `config.yaml`. This forces `HF_HUB_OFFLINE`/`TRANSFORMERS_OFFLINE`, so the app never contacts Hugging Face Hub at runtime — if the model isn't cached, it fails immediately with a clear error instead of hanging.
+
+Recommended rollout:
+
+1. **On a machine with internet access** (your dev box or a build/staging server), download and cache the embedding model once:
+   ```bash
+   uv run python -m src.ingest --download-model
+   ```
+2. Ship that Hugging Face cache (`~/.cache/huggingface/hub` by default, or bake it into a container image) to the production/restricted-network server, along with the rest of the project.
+3. On the production server, set `embeddings.offline: true` in `config.yaml`, then run `main.py` / `src.ingest` as usual — no network access required at runtime.
 
 ## Running Tests
 

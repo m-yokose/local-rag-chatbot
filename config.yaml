@@ -7,6 +7,11 @@ llm:
 # 埋め込みモデル設定（初回起動時に約500MBダウンロードされる）
 embeddings:
   model: "intfloat/multilingual-e5-base"
+  # true にすると Hugging Face Hub への通信を一切行わず、ローカルキャッシュのみを使う。
+  # 社内サーバー等のネットワーク制限環境（本番運用）向け。
+  # 有効化する前に `uv run python -m src.ingest --download-model` を
+  # インターネット接続のある環境で一度実行し、モデルをキャッシュしておくこと。
+  offline: false
 
 # ドキュメント処理設定
 splitter:

@@ -4,6 +4,8 @@ Ollama LLM + ChromaDB 検索 + 会話履歴を組み合わせた応答生成。
 会話履歴は呼び出し元（ui.py）が list[tuple[str, str]] として管理する。
 """
 
+import os
+
 import httpx
 import yaml
 from langchain_core.output_parsers import StrOutputParser
@@ -56,6 +58,12 @@ def build_components(config: dict) -> tuple[Chroma, ChatOllama]:
     """ベクトルDB とLLM を構築して返す。"""
     llm_cfg = config["llm"]
     check_ollama(llm_cfg["base_url"], llm_cfg["model"])
+
+    # オフライン設定時は Hugging Face Hub への通信を行わずローカルキャッシュのみを使う
+    # （社内ネットワーク制限下でのハングや予期しない外部通信を防ぐ。本番運用向け）
+    if config["embeddings"].get("offline", False):
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
     # 埋め込みモデル（ingest.py と同じモデルを使う必要がある）
     embeddings = HuggingFaceEmbeddings(
